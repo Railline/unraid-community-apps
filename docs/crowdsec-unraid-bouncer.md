@@ -21,6 +21,8 @@ It provides:
 - safe backend switching without temporarily dropping existing protection;
 - periodic full synchronization to recover from missed deltas;
 - Unraid and optional Telegram health notifications;
+- one startup-ready notification after the first successful synchronization of each boot;
+- boot-aware retry and health grace periods when CrowdSec starts later than the plugin;
 - automatic creation of a dedicated CrowdSec bouncer API key when none is configured.
 
 Only IPv4 and IPv4 ranges are enforced. IPv6 decisions are ignored until an IPv6 firewall backend is implemented.
@@ -63,6 +65,10 @@ The persistent configuration is stored at:
 Leave the API key field empty in the WebUI to retain its existing value. If no key exists yet, the service creates and stores one during its first connection.
 
 `SKIP_PRIVATE_IPV4=yes` ignores private, loopback, link-local, shared, multicast, reserved, and overlapping IPv4 ranges to reduce accidental lockout risk.
+
+Telegram values are read from the existing CrowdSec `http.yaml`; inline YAML comments on the webhook URL are supported and secrets are never copied into the plugin configuration or repository.
+
+`STARTUP_RETRY_INTERVAL` defaults to 10 seconds and keeps the initial boot retry short until protection is active. `HEALTH_STARTUP_GRACE` defaults to 300 seconds and prevents the watchdog from reporting a transient failure while Docker and CrowdSec are still starting.
 
 The watchdog checks that:
 
